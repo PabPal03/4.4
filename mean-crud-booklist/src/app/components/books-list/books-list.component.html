@@ -12,6 +12,8 @@
           <th scope="col">Title</th>
           <th scope="col">Author</th>
           <th scope="col">Description</th>
+          <th scope="col">Published Year</th>
+          <th scope="col">Publisher</th>
           <th scope="col">Action</th>
         </tr>
       </thead>
@@ -22,7 +24,12 @@
           <td>{{ book.title }}</td>
           <td>{{ book.author }}</td>
           <td>{{ book.description }}</td>
+          <td>{{ book.published_year }}</td>
+          <td>{{ book.publisher }}</td>
           <td class="text-center">
+            <button class="btn btn-sm btn-success me-2" routerLink="/edit-book/{{book._id}}">
+              Edit
+            </button>
             <button class="btn btn-sm btn-primary" (click)="onDelete(book._id)">
               Delete
             </button>
