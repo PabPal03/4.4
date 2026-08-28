@@ -1,44 +1,39 @@
 const express = require('express');
-const app = express();
- 
 const bookRoute = express.Router();
 let Book = require('../model/Book');
- 
-// Get all Books
-bookRoute.route('/').get((req, res) => {
-    Book.find().then((response) => {
-      res.status(200).json(response);
-    })
-    .catch((error) => {
-      console.error(`Could not get books: ${error}`);
-  })
-})
 
-// Get a single book
+bookRoute.route('/').get((req, res) => {
+  Book.find().then((response) => {
+    res.status(200).json(response);
+  }).catch((error) => {
+    console.error(`Could not get books: ${error}`);
+    res.status(500).json({ error: error.message });
+  });
+});
+
 bookRoute.route('/read-book/:id').get((req, res) => {
   Book.findById(req.params.id).then((response) => {
     res.status(200).json(response);
-  })
-  .catch((error) => {
+  }).catch((error) => {
     console.error(`Could not get book: ${error}`);
-  })
-})
+    res.status(500).json({ error: error.message });
+  });
+});
 
-// Add a book
 bookRoute.route('/add-book').post((req, res) => {
-  Book.create(req.body).then(() => {
+  Book.create(req.body).then((book) => {
     console.log('Book added successfully.');
-    res.status(200).json({ msg: 'Book added successfully.' });
-  })
-  .catch((error) => {
+    res.status(200).json(book);
+  }).catch((error) => {
     console.error(`Could not save book: ${error}`);
-  })
-})
+    res.status(500).json({ error: error.message });
+  });
+});
 
-// Update a book
 bookRoute.route('/update-book/:id').put((req, res) => {
-  Book.findByIdAndUpdate(req.params.id, {
-    $set: {
+  Book.findByIdAndUpdate(
+    req.params.id,
+    {
       isbn: req.body.isbn,
       title: req.body.title,
       author: req.body.author,
@@ -46,26 +41,28 @@ bookRoute.route('/update-book/:id').put((req, res) => {
       published_year: req.body.published_year,
       publisher: req.body.publisher,
       updated_date: Date.now()
+    },
+    { new: true, overwrite: false }
+  ).then((book) => {
+    if (!book) {
+      return res.status(404).json({ error: 'Book not found' });
     }
-  }, { new: true }).then((response) => {
     console.log('Book updated successfully.');
-    res.status(200).json(response);
-  })
-  .catch((error) => {
+    res.status(200).json(book);
+  }).catch((error) => {
     console.error(`Could not update book: ${error}`);
-  })
-})
+    res.status(500).json({ error: error.message });
+  });
+});
 
-// Delete a book
 bookRoute.route('/delete-book/:id').delete((req, res) => {
-  console.log(`Preparing to delete: ${req.params.id}`);
-  Book.findByIdAndDelete(req.params.id).then(() => {
+  Book.findByIdAndDelete(req.params.id).then((book) => {
     console.log('Book deleted successfully.');
-    res.status(200).json({ msg: 'Book deleted successfully.' });
-  })
-  .catch((error) => {
+    res.status(200).json(book);
+  }).catch((error) => {
     console.error(`Could not delete book: ${error}`);
-  })
-})
+    res.status(500).json({ error: error.message });
+  });
+});
 
 module.exports = bookRoute;

@@ -33,13 +33,13 @@ export class EditBookComponent implements OnInit {
 
   ngOnInit(): void {
     this.crudService.GetBook(this.getId).subscribe(res => {
-      this.bookForm.setValue({
-        isbn: res['isbn'],
-        title: res['title'],
-        author: res['author'],
-        description: res['description'],
-        published_year: res['published_year'],
-        publisher: res['publisher']
+      this.bookForm.patchValue({
+        isbn: res['isbn'] || '',
+        title: res['title'] || '',
+        author: res['author'] || '',
+        description: res['description'] || '',
+        published_year: res['published_year'] || '',
+        publisher: res['publisher'] || ''
       });
     });
   }
@@ -47,8 +47,10 @@ export class EditBookComponent implements OnInit {
   onUpdate(): any {
     this.crudService.UpdateBook(this.getId, this.bookForm.value)
       .subscribe({
+        next: () => {
+          this.ngZone.run(() => this.router.navigateByUrl('/books-list'));
+        },
         error: (err) => console.log(err)
       });
-    this.ngZone.run(() => this.router.navigateByUrl('/books-list'));
   }
 }
